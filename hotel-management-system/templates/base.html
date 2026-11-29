@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Grand Azure Hotel & Suites{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Custom Theme CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="navbar navbar-expand-lg navbar-hotel sticky-top shadow-sm">
+        <div class="container-fluid px-2 px-md-3">
+            <div class="d-flex align-items-center">
+                {% if current_user.is_authenticated %}
+                    <button class="btn btn-outline-gold d-lg-none me-2 py-1 px-2" id="sidebarToggle" type="button" aria-label="Toggle Navigation Menu">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                {% endif %}
+                <a class="navbar-brand d-flex align-items-center" href="{{ url_for('index') }}">
+                    <i class="bi bi-building-fill text-gold me-2 fs-4"></i>
+                    <div>
+                        <span class="brand-font fw-bold text-white tracking-wide">{{ hotel_name }}</span>
+                        <small class="d-none d-md-block text-gold text-uppercase" style="font-size: 0.65rem; letter-spacing: 2px;">{{ hotel_tagline }}</small>
+                    </div>
+                </a>
+            </div>
+
+            <button class="navbar-toggler border-secondary text-gold py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <i class="bi bi-three-dots-vertical fs-5 text-gold"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+                    <li class="nav-item">
+                        <a class="nav-link text-light-50 hover-gold" href="{{ url_for('bookings.search_rooms') }}">
+                            <i class="bi bi-search me-1 text-gold"></i> Find Rooms
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light-50 hover-gold" href="{{ url_for('services.list_services') }}">
+                            <i class="bi bi-stars me-1 text-gold"></i> Services & Amenities
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-light-50 hover-gold" href="{{ url_for('reviews.list_reviews') }}">
+                            <i class="bi bi-star-fill me-1 text-gold"></i> Guest Reviews
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    {% if current_user.is_authenticated %}
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light dropdown-toggle d-flex align-items-center gap-2 py-1 px-3 border-secondary" type="button" data-bs-toggle="dropdown">
+                                <div class="rounded-circle bg-gold text-dark d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                                    {{ current_user.name[0]|upper if current_user.name else 'U' }}
+                                </div>
+                                <span class="d-none d-sm-inline text-white">{{ current_user.name }}</span>
+                                <span class="badge bg-gold text-dark text-capitalize ms-1" style="font-size: 0.7rem;">{{ current_user.role }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                                <li class="px-3 py-2 border-bottom">
+                                    <div class="fw-semibold text-dark">{{ current_user.name }}</div>
+                                    <small class="text-muted">{{ current_user.email }}</small>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item py-2" href="{{ url_for('dashboard.index') }}">
+                                        <i class="bi bi-speedometer2 me-2 text-primary"></i> Dashboard
+                                    </a>
+                                </li>
+                                {% if current_user.is_guest and current_user.guest_id %}
+                                <li>
+                                    <a class="dropdown-item py-2" href="{{ url_for('guests.detail_guest', guest_id=current_user.guest_id) }}">
+                                        <i class="bi bi-person-circle me-2 text-info"></i> My Profile
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item py-2 text-danger" href="{{ url_for('auth.logout') }}">
+                                        <i class="bi bi-box-arrow-right me-2"></i> Log Out
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-gold btn-sm px-3">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                        </a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-gold btn-sm px-3">
+                            <i class="bi bi-person-plus me-1"></i> Register
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main App Wrapper -->
+    <div class="app-wrapper flex-grow-1">
+        {% if current_user.is_authenticated %}
+            <!-- Mobile Backdrop Overlay -->
+            <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+            <!-- Left Sidebar Navigation -->
+            <aside class="sidebar no-print" id="appSidebar">
+                <div class="sidebar-header d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fw-bold text-white small text-uppercase tracking-wider">Management Portal</div>
+                        <div class="text-gold" style="font-size: 0.78rem;">Role: {{ current_user.role|capitalize }}</div>
+                    </div>
+                    <button type="button" class="btn btn-sm text-secondary d-lg-none" id="sidebarCloseBtn" aria-label="Close menu">
+                        <i class="bi bi-x-lg fs-5"></i>
+                    </button>
+                </div>
+
+                <nav class="sidebar-nav">
+                    <div class="sidebar-heading">Main</div>
+                    <a class="sidebar-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+                        <i class="bi bi-speedometer2"></i> Dashboard
+                    </a>
+
+                    {% if current_user.role in ['admin', 'receptionist'] %}
+                        <div class="sidebar-heading">Operations</div>
+                        <a class="sidebar-link {% if request.blueprint == 'bookings' %}active{% endif %}" href="{{ url_for('bookings.list_bookings') }}">
+                            <i class="bi bi-calendar-check"></i> Bookings
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'rooms' %}active{% endif %}" href="{{ url_for('rooms.list_rooms') }}">
+                            <i class="bi bi-door-open"></i> Room Management
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'guests' %}active{% endif %}" href="{{ url_for('guests.list_guests') }}">
+                            <i class="bi bi-people"></i> Guests Directory
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'billing' %}active{% endif %}" href="{{ url_for('billing.list_invoices') }}">
+                            <i class="bi bi-receipt"></i> Billing & Invoices
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'housekeeping' %}active{% endif %}" href="{{ url_for('housekeeping.list_tasks') }}">
+                            <i class="bi bi-brush"></i> Housekeeping
+                        </a>
+                    {% endif %}
+
+                    {% if current_user.is_admin %}
+                        <div class="sidebar-heading">Administration</div>
+                        <a class="sidebar-link {% if request.blueprint == 'staff' %}active{% endif %}" href="{{ url_for('staff.list_staff') }}">
+                            <i class="bi bi-person-badge"></i> Staff Directory
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'services' %}active{% endif %}" href="{{ url_for('services.list_services') }}">
+                            <i class="bi bi-cup-hot"></i> Hotel Services
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'reviews' %}active{% endif %}" href="{{ url_for('reviews.list_reviews') }}">
+                            <i class="bi bi-chat-quote"></i> Guest Feedback
+                        </a>
+                        <a class="sidebar-link {% if request.endpoint == 'dashboard.settings' %}active{% endif %}" href="{{ url_for('dashboard.settings') }}">
+                            <i class="bi bi-sliders"></i> Hotel Settings
+                        </a>
+                    {% endif %}
+
+                    {% if current_user.is_guest %}
+                        <div class="sidebar-heading">My Stay</div>
+                        <a class="sidebar-link {% if request.blueprint == 'bookings' and request.endpoint == 'bookings.list_bookings' %}active{% endif %}" href="{{ url_for('bookings.list_bookings') }}">
+                            <i class="bi bi-calendar-heart"></i> My Bookings
+                        </a>
+                        <a class="sidebar-link {% if request.blueprint == 'billing' %}active{% endif %}" href="{{ url_for('billing.list_invoices') }}">
+                            <i class="bi bi-credit-card"></i> My Invoices
+                        </a>
+                        <a class="sidebar-link" href="{{ url_for('bookings.search_rooms') }}">
+                            <i class="bi bi-plus-circle"></i> Book a Room
+                        </a>
+                        <a class="sidebar-link" href="{{ url_for('reviews.list_reviews') }}">
+                            <i class="bi bi-star"></i> Reviews
+                        </a>
+                    {% endif %}
+                </nav>
+
+                <div class="p-3 border-top border-secondary text-muted small mt-auto">
+                    <div>Grand Azure v1.0</div>
+                    <div style="font-size: 0.72rem;">MongoDB & Flask Full-Stack</div>
+                </div>
+            </aside>
+        {% endif %}
+
+        <!-- Content Area -->
+        <main class="content-wrapper flex-grow-1">
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="container-fluid px-0 mb-4 no-print">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm d-flex align-items-center" role="alert">
+                                {% if category == 'success' %}
+                                    <i class="bi bi-check-circle-fill fs-5 me-2 text-success"></i>
+                                {% elif category == 'danger' or category == 'error' %}
+                                    <i class="bi bi-exclamation-triangle-fill fs-5 me-2 text-danger"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="bi bi-exclamation-circle-fill fs-5 me-2 text-warning"></i>
+                                {% else %}
+                                    <i class="bi bi-info-circle-fill fs-5 me-2 text-info"></i>
+                                {% endif %}
+                                <div class="flex-grow-1">{{ message }}</div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-navy-dark text-light py-4 border-top border-secondary no-print mt-auto">
+        <div class="container text-center">
+            <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+                <i class="bi bi-building-fill text-gold"></i>
+                <span class="brand-font text-white fw-bold">{{ hotel_name }}</span>
+            </div>
+            <p class="text-secondary small mb-1">{{ hotel_tagline }}</p>
+            <p class="text-secondary small mb-0">&copy; {{ current_year }} {{ hotel_name }}. Built with Python 3.11, Flask, MongoDB & Bootstrap 5.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <!-- Custom Main JS -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

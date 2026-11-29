@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Guest' if action == 'edit' else 'Register New Guest' }} - Grand Azure{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a href="{{ url_for('guests.list_guests') }}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i> Back to Guest Directory
+        </a>
+        <h2 class="brand-font fw-bold text-navy mt-1">
+            {{ 'Edit Guest Profile: ' ~ guest.name if action == 'edit' else 'Register New Guest' }}
+        </h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <span class="fw-bold text-navy">
+                        <i class="bi bi-person-lines-fill text-gold me-2"></i>Guest Details & Identification
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Full Name *</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. John Doe" 
+                                       value="{{ guest.name if guest else '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Phone Number *</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 019-2834" 
+                                       value="{{ guest.phone if guest else '' }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Email Address</label>
+                                <input type="email" name="email" class="form-control" placeholder="guest@example.com" 
+                                       value="{{ guest.email if guest else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Address / City</label>
+                                <input type="text" name="address" class="form-control" placeholder="New York, USA" 
+                                       value="{{ guest.address if guest else '' }}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">ID Proof Type</label>
+                                <select name="id_proof_type" class="form-select">
+                                    {% for ipt in id_proof_types %}
+                                        <option value="{{ ipt }}" {% if guest and guest.id_proof_type == ipt %}selected{% endif %}>{{ ipt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">ID Proof Number</label>
+                                <input type="text" name="id_proof_number" class="form-control" placeholder="e.g. P987654321" 
+                                       value="{{ guest.id_proof_number if guest else '' }}">
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <a href="{{ url_for('guests.list_guests') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-gold px-4">
+                                <i class="bi bi-check2 me-1"></i> {{ 'Save Updates' if action == 'edit' else 'Register Guest' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

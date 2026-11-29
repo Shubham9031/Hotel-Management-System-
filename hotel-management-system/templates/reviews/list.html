@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Guest Reviews & Ratings - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="brand-font fw-bold text-navy mb-1">Guest Reviews & Testimonials</h2>
+            <p class="text-muted small mb-0">Genuine feedback, experiences, and ratings from our esteemed guests.</p>
+        </div>
+    </div>
+
+    <!-- Rating Summary Hero Card -->
+    <div class="card shadow-sm border-0 mb-4 p-4 bg-white">
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center border-end-md py-3">
+                <div class="display-3 fw-bold text-navy brand-font">{{ avg_rating }}</div>
+                <div class="star-rating mb-2 fs-5">
+                    {% set rounded_avg = avg_rating|round|int %}
+                    {% for i in range(rounded_avg) %}<i class="bi bi-star-fill text-gold"></i>{% endfor %}
+                    {% for i in range(5 - rounded_avg) %}<i class="bi bi-star text-muted"></i>{% endfor %}
+                </div>
+                <div class="text-muted small">Based on {{ total_reviews }} verified stay review(s)</div>
+            </div>
+            <div class="col-md-8 px-md-4 py-2">
+                <h6 class="fw-bold text-navy mb-3">Rating Breakdown</h6>
+                {% for stars in [5, 4, 3, 2, 1] %}
+                    {% set count = breakdown[stars] %}
+                    {% set pct = (count / total_reviews * 100)|round|int if total_reviews > 0 else 0 %}
+                    <div class="d-flex align-items-center mb-1 small">
+                        <span class="me-2" style="width: 50px;">{{ stars }} Stars</span>
+                        <div class="progress flex-grow-1" style="height: 8px;">
+                            <div class="progress-bar bg-gold" role="progressbar" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100" data-pct="{{ pct }}"></div>
+                        </div>
+                        <span class="ms-2 text-muted" style="width: 40px; text-align: right;">{{ count }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Reviews Grid -->
+    <div class="row g-4">
+        {% if reviews %}
+            {% for r in reviews %}
+                <div class="col-lg-6">
+                    <div class="card h-100 shadow-sm border-0 p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="rounded-circle bg-navy text-gold d-flex align-items-center justify-content-center me-3 fw-bold" style="width: 42px; height: 42px;">
+                                    {{ r.guest_name[0]|upper if r.guest_name else 'G' }}
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold mb-0 text-navy">{{ r.guest_name }}</h6>
+                                    <small class="text-muted">Stayed in Room {{ r.room_number }} &bull; {{ r.created_at|date }}</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="star-rating">
+                                    {% for i in range(r.rating) %}<i class="bi bi-star-fill text-gold"></i>{% endfor %}
+                                    {% for i in range(5 - r.rating) %}<i class="bi bi-star text-muted"></i>{% endfor %}
+                                </div>
+                                <span class="badge bg-gold-subtle text-dark border">{{ r.rating }}.0 / 5.0</span>
+                            </div>
+                        </div>
+
+                        <p class="text-secondary small fst-italic mb-3 flex-grow-1">
+                            "{{ r.comment }}"
+                        </p>
+
+                        <!-- Sub-ratings -->
+                        <div class="d-flex flex-wrap gap-2 pt-2 border-top small text-muted">
+                            <span>Cleanliness: <strong class="text-dark">{{ r.cleanliness_rating or 5 }}/5</strong></span>
+                            <span>&bull;</span>
+                            <span>Staff: <strong class="text-dark">{{ r.staff_rating or 5 }}/5</strong></span>
+                            <span>&bull;</span>
+                            <span>Service: <strong class="text-dark">{{ r.service_rating or 5 }}/5</strong></span>
+
+                            {% if current_user.is_admin %}
+                                <div class="ms-auto">
+                                    <form action="{{ url_for('reviews.delete_review', review_id=r._id|string) }}" method="POST" class="d-inline confirm-delete" data-item-name="this review">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12 text-center py-5 text-muted">
+                <i class="bi bi-chat-heart display-4 text-muted mb-3 d-block"></i>
+                <p>No reviews received yet. Reviews appear here once guests complete their check-out.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const bars = document.querySelectorAll('.progress-bar[data-pct]');
+    bars.forEach(function (bar) {
+        bar.style.width = (bar.getAttribute('data-pct') || '0') + '%';
+    });
+});
+</script>
+{% endblock %}
+

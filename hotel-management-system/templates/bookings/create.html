@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Create New Booking - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a href="{{ url_for('bookings.list_bookings') }}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i> Back to Bookings
+        </a>
+        <h2 class="brand-font fw-bold text-navy mt-1">Make a Reservation</h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <span class="fw-bold text-navy">
+                        <i class="bi bi-calendar-plus-fill text-gold me-2"></i>Reservation Particulars
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('bookings.create_booking') }}" id="bookingForm">
+                        <div class="row g-3">
+                            <!-- Guest Selection (Admin/Receptionist only) -->
+                            {% if not current_user.is_guest %}
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Select Guest *</label>
+                                    <div class="input-group">
+                                        <select name="guest_id" class="form-select" required>
+                                            <option value="">-- Choose Guest --</option>
+                                            {% for g in guests %}
+                                                <option value="{{ g._id|string }}">{{ g.name }} ({{ g.phone }}{% if g.email %}, {{ g.email }}{% endif %})</option>
+                                            {% endfor %}
+                                        </select>
+                                        <a href="{{ url_for('guests.add_guest') }}" class="btn btn-outline-navy" target="_blank" title="Register New Guest">
+                                            <i class="bi bi-person-plus"></i> New
+                                        </a>
+                                    </div>
+                                    <small class="text-muted">Need a new guest? Click 'New' to register them first.</small>
+                                </div>
+                            {% endif %}
+
+                            <!-- Room Selection -->
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Select Room *</label>
+                                <select name="room_id" id="booking_room_select" class="form-select" required>
+                                    <option value="">-- Choose an Available Suite / Room --</option>
+                                    {% for r in rooms %}
+                                        <option value="{{ r._id|string }}" 
+                                                data-price="{{ r.price_per_night }}" 
+                                                data-capacity="{{ r.capacity }}"
+                                                {% if selected_room_id == r._id|string %}selected{% endif %}>
+                                            Room {{ r.room_number }} - {{ r.type }} (${{ "%.2f"|format(r.price_per_night) }}/night, max {{ r.capacity }} guests)
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- Dates -->
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Check-In Date *</label>
+                                <input type="date" name="check_in" id="booking_check_in" class="form-control" value="{{ check_in }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Check-Out Date *</label>
+                                <input type="date" name="check_out" id="booking_check_out" class="form-control" value="{{ check_out }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Number of Guests *</label>
+                                <select name="guests_count" class="form-select">
+                                    <option value="1">1 Adult</option>
+                                    <option value="2" selected>2 Adults</option>
+                                    <option value="3">3 Adults</option>
+                                    <option value="4">4 Adults</option>
+                                </select>
+                            </div>
+
+                            {% if not current_user.is_guest %}
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Special Discount ($)</label>
+                                    <input type="number" step="0.01" name="discount" class="form-control" placeholder="0.00" value="0.00">
+                                </div>
+                            {% endif %}
+
+                            <div class="col-12">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Special Requests / Preferences</label>
+                                <textarea name="special_requests" rows="2" class="form-control" placeholder="e.g. Early check-in, high floor, non-smoking, extra pillows..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Cost Estimate Box -->
+                        <div class="card bg-gold-subtle border-0 rounded-3 p-3 mt-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-uppercase small fw-bold text-muted">Estimated Room Cost:</span>
+                                    <div class="small text-muted">
+                                        <span id="booking_nights_display">1</span> night(s) &times; <span id="booking_rate_display">$0.00</span>
+                                    </div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fs-4 fw-bold text-navy" id="booking_total_display">$0.00</div>
+                                    <small class="text-muted">(Excl. 12% standard tax & extras)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-gold px-4">
+                                <i class="bi bi-check2-circle me-1"></i> Confirm Reservation
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

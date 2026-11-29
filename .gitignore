@@ -1,0 +1,28 @@
+# Database data
+mongo_data/
+*.wt
+mongod.lock
+storage.bson
+WiredTiger*
+
+# Python & Environment
+.env
+**/.env
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+**/venv/
+**/.venv/
+venv/
+env/
+ENV/
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

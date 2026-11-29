@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}Grand Azure Hotel & Suites - Luxury Accommodation{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center rounded-4 mb-5 shadow-lg position-relative overflow-hidden">
+    <div class="container py-4">
+        <span class="badge bg-gold text-navy text-uppercase px-3 py-2 rounded-pill fw-bold mb-3 tracking-wider">
+            {{ hotel_settings.hero_badge }}
+        </span>
+        <h1 class="display-4 fw-bold text-white mb-3 brand-font">{{ hotel_settings.hero_title }}</h1>
+        <p class="lead text-light-50 mx-auto mb-4" style="max-width: 680px; font-weight: 300;">
+            {{ hotel_settings.hero_description }}
+        </p>
+
+        <!-- Quick Booking Search Form -->
+        <div class="card p-3 p-md-4 shadow-lg border-0 mx-auto text-start"
+            style="max-width: 880px; background: rgba(255, 255, 255, 0.98);">
+            <form action="{{ url_for('bookings.search_rooms') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Check-In</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i
+                                class="bi bi-calendar-event text-gold"></i></span>
+                        <input type="date" name="check_in" class="form-control border-start-0" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Check-Out</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i
+                                class="bi bi-calendar-check text-gold"></i></span>
+                        <input type="date" name="check_out" class="form-control border-start-0" required>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase">Guests</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i
+                                class="bi bi-person text-gold"></i></span>
+                        <select name="guests" class="form-select border-start-0">
+                            <option value="1">1 Guest</option>
+                            <option value="2" selected>2 Guests</option>
+                            <option value="3">3 Guests</option>
+                            <option value="4">4+ Guests</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-gold w-100 py-2">
+                        <i class="bi bi-search me-1"></i> Check Rates
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Real Database Stats Counter Strip -->
+<div class="row g-3 mb-5">
+    <div class="col-md-4 col-sm-6">
+        <div class="card p-3 border-0 shadow-sm text-center bg-white">
+            <span class="text-gold fw-bold display-6 mb-1 brand-font">{{ total_rooms_count }}</span>
+            <span class="text-muted small text-uppercase fw-bold">Luxury Rooms & Suites</span>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-6">
+        <div class="card p-3 border-0 shadow-sm text-center bg-white">
+            <span class="text-gold fw-bold display-6 mb-1 brand-font">{{ total_guests_count }}+</span>
+            <span class="text-muted small text-uppercase fw-bold">Valued Guests Hosted</span>
+        </div>
+    </div>
+    <div class="col-md-4 col-sm-12">
+        <div class="card p-3 border-0 shadow-sm text-center bg-white">
+            <span class="text-gold fw-bold display-6 mb-1 brand-font">{{ avg_rating }} ★</span>
+            <span class="text-muted small text-uppercase fw-bold">Verified Guest Rating</span>
+        </div>
+    </div>
+</div>
+
+<!-- Featured Rooms Section -->
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="text-gold fw-bold text-uppercase small tracking-wide">Accommodations</span>
+            <h2 class="brand-font fw-bold text-navy mb-0">Our Curated Suites</h2>
+        </div>
+        <a href="{{ url_for('bookings.search_rooms') }}" class="btn btn-outline-gold btn-sm">
+            View All Rooms <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% if rooms %}
+        {% for room in rooms %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100 card-hover overflow-hidden border-0 shadow-sm">
+                <div class="position-relative">
+                    <div class="bg-navy p-4 text-center text-white d-flex align-items-center justify-content-center"
+                        style="height: 180px; background: linear-gradient(135deg, #1c2541 0%, #0b132b 100%);">
+                        <div>
+                            <i class="bi bi-door-closed text-gold display-3"></i>
+                            <div class="fw-bold fs-5 mt-2">Room {{ room.room_number }}</div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge bg-navy-light text-white text-uppercase" style="font-size: 0.75rem;">{{ room.type }}</span>
+                                <small class="text-muted"><i class="bi bi-people me-1"></i> Capacity: {{ room.capacity }}</small>
+                            </div>
+                            <h5 class="card-title fw-bold text-navy">{{ room.type }} Suite</h5>
+                            <p class="card-text text-muted small mb-3">
+                                {{ room.description }}
+                            </p>
+
+                    {% if room.amenities %}
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for am in room.amenities[:3] %}
+                        <span class="badge bg-light text-secondary border small">{{ am }}</span>
+                        {% endfor %}
+                        {% if room.amenities|length > 3 %}
+                        <span class="badge bg-light text-muted border small">+{{ room.amenities|length - 3 }}
+                            more</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white border-top-0 p-4 pt-0">
+                    <a href="{{ url_for('bookings.create_booking', room_id=room._id|string) }}"
+                        class="btn btn-navy w-100">
+                        Book Now
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12 text-center py-5 text-muted">
+            <p>Rooms are being prepared. Check back shortly!</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Amenities & Services from Database -->
+<section class="bg-white rounded-4 p-4 p-md-5 mb-5 shadow-sm border">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <span class="text-gold fw-bold text-uppercase small tracking-wide">Live Services & Amenities</span>
+            <h2 class="brand-font fw-bold text-navy mb-0">Exceptional Hospitality Services</h2>
+        </div>
+        <a href="{{ url_for('services.list_services') }}" class="btn btn-outline-gold btn-sm">
+            View All Services <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4 text-center">
+        {% if services %}
+        {% for svc in services %}
+        <div class="col-lg-3 col-sm-6">
+            <div class="feature-icon-box mx-auto">
+                {% if 'Dining' in svc.category or 'Food' in svc.category %}
+                <i class="bi bi-cup-hot"></i>
+                {% elif 'Spa' in svc.category or 'Wellness' in svc.category %}
+                <i class="bi bi-water"></i>
+                {% elif 'Transport' in svc.category %}
+                <i class="bi bi-car-front"></i>
+                {% elif 'Laundry' in svc.category %}
+                <i class="bi bi-basket"></i>
+                {% else %}
+                <i class="bi bi-stars"></i>
+                {% endif %}
+            </div>
+            <h5 class="fw-bold text-navy mb-1">{{ svc.name }}</h5>
+            <div class="text-gold fw-bold small mb-2">{{ svc.price|currency }} &bull; {{ svc.category }}</div>
+            <p class="text-muted small mb-0">{{ svc.description }}</p>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="col-12 text-muted">Hotel services are being updated in the database.</div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Guest Reviews Showcase -->
+{% if reviews %}
+<section class="container mb-5">
+    <div class="text-center mb-4">
+        <span class="text-gold fw-bold text-uppercase small tracking-wide">Testimonials</span>
+        <h2 class="brand-font fw-bold text-navy">What Our Guests Say</h2>
+    </div>
+
+    <div class="row g-4">
+        {% for rev in reviews %}
+        <div class="col-md-4">
+            <div class="card h-100 p-4 border-0 shadow-sm">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="star-rating me-2">
+                        {% for i in range(rev.rating) %}
+                        <i class="bi bi-star-fill text-gold"></i>
+                        {% endfor %}
+                        {% for i in range(5 - rev.rating) %}
+                        <i class="bi bi-star text-muted"></i>
+                        {% endfor %}
+                    </div>
+                    <span class="badge bg-gold-subtle text-dark ms-auto">{{ rev.rating }}.0</span>
+                </div>
+                <p class="text-secondary small fst-italic mb-3">"{{ rev.comment }}"</p>
+                <div class="mt-auto d-flex align-items-center pt-2 border-top">
+                    <div class="rounded-circle bg-navy text-gold d-flex align-items-center justify-content-center me-2 fw-bold"
+                        style="width: 32px; height: 32px; font-size: 0.8rem;">
+                        {{ rev.guest_name[0]|upper if rev.guest_name else 'G' }}
+                    </div>
+                    <div>
+                        <div class="fw-bold small text-navy">{{ rev.guest_name }}</div>
+                        <small class="text-muted" style="font-size: 0.7rem;">Stayed in Room {{ rev.room_number
+                            }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

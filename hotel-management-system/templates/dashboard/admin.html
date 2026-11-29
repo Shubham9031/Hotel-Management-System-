@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Top Bar -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="brand-font fw-bold text-navy mb-0">Executive Dashboard</h2>
+                <span class="badge bg-success-subtle text-success border border-success px-2 py-1 small">
+                    <span class="live-indicator"></span>LIVE REAL-TIME
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Live MongoDB analytics of room occupancy, revenue, check-ins and active operations.</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('rooms.add_room') }}" class="btn btn-outline-gold btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Add Room
+            </a>
+            <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-gold btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i> New Booking
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Rooms -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card stat-navy shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Total Rooms</div>
+                        <div class="fs-2 fw-bold text-navy my-1" id="live_total_rooms">{{ stats.total_rooms }}</div>
+                        <div class="small text-success">
+                            <i class="bi bi-check-circle me-1"></i><span id="live_available_rooms">{{ stats.available_rooms }}</span> Available
+                        </div>
+                    </div>
+                    <div class="stat-icon bg-navy text-gold">
+                        <i class="bi bi-door-open"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupancy Rate -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card stat-gold shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Occupancy Rate</div>
+                        <div class="fs-2 fw-bold text-navy my-1"><span id="live_occupancy_rate">{{ stats.occupancy_rate }}</span>%</div>
+                        <div class="small text-muted">
+                            <span id="live_occupied_rooms">{{ stats.occupied_rooms }}</span> Occupied / <span id="live_cleaning_rooms">{{ stats.cleaning_rooms }}</span> Cleaning
+                        </div>
+                    </div>
+                    <div class="stat-icon bg-gold-subtle text-dark">
+                        <i class="bi bi-pie-chart"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today Check-ins & Check-outs -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card stat-info shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Today's Traffic</div>
+                        <div class="fs-4 fw-bold text-navy my-1">
+                            <span class="text-success"><span id="live_today_checkins">{{ stats.today_checkins }}</span> In</span> / 
+                            <span class="text-danger"><span id="live_today_checkouts">{{ stats.today_checkouts }}</span> Out</span>
+                        </div>
+                        <div class="small text-muted">Daily arrivals & departures</div>
+                    </div>
+                    <div class="stat-icon bg-info-subtle text-info">
+                        <i class="bi bi-arrow-left-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Revenue -->
+        <div class="col-xl-3 col-sm-6">
+            <div class="stat-card stat-success shadow-sm">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-muted small fw-bold text-uppercase">Monthly Revenue</div>
+                        <div class="fs-2 fw-bold text-success my-1" id="live_monthly_revenue">{{ stats.monthly_revenue|currency }}</div>
+                        <div class="small text-muted">Total: <span id="live_total_revenue">{{ stats.total_revenue|currency }}</span></div>
+                    </div>
+                    <div class="stat-icon bg-success-subtle text-success">
+                        <i class="bi bi-cash-coin"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <!-- Monthly Revenue Chart -->
+        <div class="col-lg-8">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-graph-up-arrow text-gold me-2"></i>Revenue Performance (Last 6 Months)
+                    </div>
+                    <span class="badge bg-gold-subtle text-dark border">Paid Invoices</span>
+                </div>
+                <div class="card-body p-3">
+                    <canvas id="revenueChart" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Room Types & Occupancy Breakdown -->
+        <div class="col-lg-4">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-pie-chart-fill text-gold me-2"></i>Room Distribution by Category
+                    </div>
+                </div>
+                <div class="card-body p-3 d-flex flex-column align-items-center justify-content-center">
+                    <div style="width: 220px; height: 220px;">
+                        <canvas id="roomTypeChart"></canvas>
+                    </div>
+                    <div class="mt-3 text-center small text-muted">
+                        Average Guest Rating: <strong class="text-navy">{{ stats.avg_rating }} / 5.0</strong> ({{ stats.review_count }} reviews)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <div class="fw-bold text-navy">
+                <i class="bi bi-clock-history text-gold me-2"></i>Recent Bookings
+            </div>
+            <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-secondary btn-sm">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-In</th>
+                        <th>Check-Out</th>
+                        <th>Nights</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if stats.recent_bookings %}
+                        {% for b in stats.recent_bookings %}
+                            <tr>
+                                <td class="fw-bold text-navy">{{ b.booking_id }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ b.guest.name if b.guest else 'Guest' }}</div>
+                                    <small class="text-muted">{{ b.guest.phone if b.guest else '' }}</small>
+                                </td>
+                                <td>
+                                    {% if b.room %}
+                                        <span class="badge bg-light text-dark border">Room {{ b.room.room_number }}</span>
+                                        <small class="text-muted d-block">{{ b.room.type }}</small>
+                                    {% else %}
+                                        <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ b.check_in|date }}</td>
+                                <td>{{ b.check_out|date }}</td>
+                                <td>{{ b.nights }}</td>
+                                <td>
+                                    {% set s = b.status|lower %}
+                                    <span class="badge badge-{{ s }} px-2 py-1">{{ b.status }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('bookings.detail_booking', booking_id=b._id|string) }}" class="btn btn-sm btn-outline-navy py-1 px-2" title="View details">
+                                        <i class="bi bi-eye"></i> Details
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No recent bookings recorded.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Safe JSON Data Script Tags (Prevents Linter & Parser Syntax Errors) -->
+<script type="application/json" id="revenueLabelsData">{{ stats.month_labels|tojson }}</script>
+<script type="application/json" id="revenueSeriesData">{{ stats.month_data|tojson }}</script>
+<script type="application/json" id="roomTypesLabelsData">{{ stats.chart_types|tojson }}</script>
+<script type="application/json" id="roomTypesSeriesData">{{ stats.chart_counts|tojson }}</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Parse JSON chart configurations safely
+    const revLabelsEl = document.getElementById('revenueLabelsData');
+    const revSeriesEl = document.getElementById('revenueSeriesData');
+    const roomLabelsEl = document.getElementById('roomTypesLabelsData');
+    const roomSeriesEl = document.getElementById('roomTypesSeriesData');
+
+    const revLabels = revLabelsEl ? JSON.parse(revLabelsEl.textContent || '[]') : [];
+    const revSeries = revSeriesEl ? JSON.parse(revSeriesEl.textContent || '[]') : [];
+    const roomLabels = roomLabelsEl ? JSON.parse(roomLabelsEl.textContent || '[]') : [];
+    const roomSeries = roomSeriesEl ? JSON.parse(roomSeriesEl.textContent || '[]') : [];
+
+    // Revenue Chart
+    const revCtx = document.getElementById('revenueChart');
+    let revenueChartInstance = null;
+    if (revCtx) {
+        revenueChartInstance = new Chart(revCtx, {
+            type: 'bar',
+            data: {
+                labels: revLabels,
+                datasets: [{
+                    label: 'Revenue ($)',
+                    data: revSeries,
+                    backgroundColor: 'rgba(197, 160, 89, 0.75)',
+                    borderColor: '#a6843c',
+                    borderWidth: 1.5,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return '$' + value; }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Room Types Doughnut Chart
+    const roomCtx = document.getElementById('roomTypeChart');
+    let roomTypeChartInstance = null;
+    if (roomCtx) {
+        roomTypeChartInstance = new Chart(roomCtx, {
+            type: 'doughnut',
+            data: {
+                labels: roomLabels,
+                datasets: [{
+                    data: roomSeries,
+                    backgroundColor: ['#3b82f6', '#10b981', '#c5a059', '#8b5cf6'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+
+    // Live Real-Time Polling every 6 seconds from MongoDB API
+    function pollAdminStats() {
+        fetch('/api/live/admin-stats')
+            .then(function (res) { return res.json(); })
+            .then(function (data) {
+                if (data.error) return;
+                const elTot = document.getElementById('live_total_rooms');
+                const elAvail = document.getElementById('live_available_rooms');
+                const elOccRate = document.getElementById('live_occupancy_rate');
+                const elOcc = document.getElementById('live_occupied_rooms');
+                const elClean = document.getElementById('live_cleaning_rooms');
+                const elCheckin = document.getElementById('live_today_checkins');
+                const elCheckout = document.getElementById('live_today_checkouts');
+                const elMRev = document.getElementById('live_monthly_revenue');
+                const elTRev = document.getElementById('live_total_revenue');
+
+                if (elTot) elTot.textContent = data.total_rooms;
+                if (elAvail) elAvail.textContent = data.available_rooms;
+                if (elOccRate) elOccRate.textContent = data.occupancy_rate;
+                if (elOcc) elOcc.textContent = data.occupied_rooms;
+                if (elClean) elClean.textContent = data.cleaning_rooms;
+                if (elCheckin) elCheckin.textContent = data.today_checkins;
+                if (elCheckout) elCheckout.textContent = data.today_checkouts;
+                if (elMRev) elMRev.textContent = data.monthly_revenue_formatted;
+                if (elTRev) elTRev.textContent = data.total_revenue_formatted;
+
+                // Live Update Room Type Chart
+                if (roomTypeChartInstance && data.type_counts) {
+                    roomTypeChartInstance.data.datasets[0].data = data.type_counts;
+                    roomTypeChartInstance.update();
+                }
+            })
+            .catch(function (err) { console.debug('Live sync poll paused:', err); });
+    }
+
+    // Start background live polling
+    setInterval(pollAdminStats, 6000);
+});
+</script>
+{% endblock %}
+

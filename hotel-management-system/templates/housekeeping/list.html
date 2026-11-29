@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Housekeeping Tasks - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="brand-font fw-bold text-navy mb-1">Housekeeping & Room Servicing</h2>
+            <p class="text-muted small mb-0">Track room cleaning, assign staff, and automatically update room availability upon task completion.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('housekeeping.add_task') }}" class="btn btn-gold btn-sm">
+                <i class="bi bi-plus-circle me-1"></i> Create Housekeeping Task
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Tabs / Counters -->
+    <div class="row g-2 mb-4">
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('housekeeping.list_tasks') }}" class="text-decoration-none">
+                <div class="card p-3 border-0 shadow-sm text-center {% if not selected_status %}bg-navy text-white{% else %}bg-white text-dark{% endif %}">
+                    <small class="fw-bold">All Tasks</small>
+                    <span class="fs-4 fw-bold">{{ counts.total }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('housekeeping.list_tasks', status='Pending') }}" class="text-decoration-none">
+                <div class="card p-3 border-0 shadow-sm text-center {% if selected_status == 'Pending' %}bg-warning text-dark{% else %}bg-white text-warning{% endif %}">
+                    <small class="fw-bold">Pending Assignment</small>
+                    <span class="fs-4 fw-bold">{{ counts.Pending }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('housekeeping.list_tasks', status='In Progress') }}" class="text-decoration-none">
+                <div class="card p-3 border-0 shadow-sm text-center {% if selected_status == 'In Progress' %}bg-primary text-white{% else %}bg-white text-primary{% endif %}">
+                    <small class="fw-bold">In Progress</small>
+                    <span class="fs-4 fw-bold">{{ counts['In Progress'] }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3 col-6">
+            <a href="{{ url_for('housekeeping.list_tasks', status='Done') }}" class="text-decoration-none">
+                <div class="card p-3 border-0 shadow-sm text-center {% if selected_status == 'Done' %}bg-success text-white{% else %}bg-white text-success{% endif %}">
+                    <small class="fw-bold">Completed (Done)</small>
+                    <span class="fs-4 fw-bold">{{ counts.Done }}</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <form method="GET" action="{{ url_for('housekeeping.list_tasks') }}" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-gold"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" placeholder="Search room #, task type, or assigned staff..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in task_statuses %}
+                        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100"><i class="bi bi-filter"></i> Filter</button>
+                <a href="{{ url_for('housekeeping.list_tasks') }}" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tasks Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Task Type</th>
+                        <th>Priority</th>
+                        <th>Assigned Staff</th>
+                        <th>Status</th>
+                        <th>Notes / Instructions</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if tasks %}
+                        {% for t in tasks %}
+                            <tr>
+                                <td>
+                                    <span class="badge bg-navy text-white fw-bold px-2 py-1">Room {{ t.room_number }}</span>
+                                </td>
+                                <td class="fw-bold text-navy">{{ t.task_type }}</td>
+                                <td>
+                                    {% if t.priority == 'Urgent' or t.priority == 'High' %}
+                                        <span class="badge bg-danger-subtle text-danger">{{ t.priority }}</span>
+                                    {% elif t.priority == 'Medium' %}
+                                        <span class="badge bg-warning-subtle text-warning">{{ t.priority }}</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-muted border">{{ t.priority }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if t.assigned_to %}
+                                        <span class="fw-semibold"><i class="bi bi-person me-1"></i>{{ t.assigned_staff_name }}</span>
+                                    {% else %}
+                                        <!-- Inline quick assign form -->
+                                        <form action="{{ url_for('housekeeping.assign_staff', task_id=t._id|string) }}" method="POST" class="d-flex gap-1">
+                                            <select name="staff_id" class="form-select form-select-sm" required style="max-width: 130px;">
+                                                <option value="">Assign...</option>
+                                                {% for sm in staff_members %}
+                                                    <option value="{{ sm._id|string }}">{{ sm.name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-outline-navy py-0">Set</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set s = t.status|lower %}
+                                    <span class="badge badge-{{ s }} px-2 py-1">{{ t.status }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-secondary">{{ t.notes or '' }}</small>
+                                </td>
+                                <td><small class="text-muted">{{ t.created_at|date }}</small></td>
+                                <td>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        {% if t.status != 'Done' %}
+                                            <form action="{{ url_for('housekeeping.update_status', task_id=t._id|string) }}" method="POST" class="d-inline">
+                                                <input type="hidden" name="status" value="Done">
+                                                <button type="submit" class="btn btn-sm btn-success py-1 px-2" title="Mark Done (Room will become Available)">
+                                                    <i class="bi bi-check2"></i> Done
+                                                </button>
+                                            </form>
+                                            {% if t.status == 'Pending' %}
+                                                <form action="{{ url_for('housekeeping.update_status', task_id=t._id|string) }}" method="POST" class="d-inline">
+                                                    <input type="hidden" name="status" value="In Progress">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary py-1 px-2" title="Mark In Progress">
+                                                        Start
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-success small"><i class="bi bi-check-all fs-5"></i></span>
+                                        {% endif %}
+
+                                        {% if current_user.is_admin %}
+                                            <form action="{{ url_for('housekeeping.delete_task', task_id=t._id|string) }}" method="POST" class="d-inline confirm-delete" data-item-name="this task">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-1 px-2 ms-1" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">No housekeeping tasks found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

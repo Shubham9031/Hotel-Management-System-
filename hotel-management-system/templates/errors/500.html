@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Server Error (500) - Grand Azure{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card p-5 shadow-sm border-0">
+                <div class="mb-3">
+                    <i class="bi bi-exclamation-octagon-fill text-danger" style="font-size: 4rem;"></i>
+                </div>
+                <h1 class="brand-font mb-2">500 - Server Error</h1>
+                <p class="text-muted mb-4">Something went wrong on our end while processing your request. Please try again shortly.</p>
+                <div>
+                    <a href="{{ url_for('dashboard.index') }}" class="btn btn-navy px-4">
+                        <i class="bi bi-arrow-clockwise me-1"></i> Return to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

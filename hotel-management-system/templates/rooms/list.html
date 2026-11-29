@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Room Management - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="brand-font fw-bold text-navy mb-1">Room Management</h2>
+            <p class="text-muted small mb-0">Monitor room status, rates, capacity, and housekeeping readiness.</p>
+        </div>
+        {% if current_user.is_admin %}
+            <div>
+                <a href="{{ url_for('rooms.add_room') }}" class="btn btn-gold btn-sm">
+                    <i class="bi bi-plus-circle me-1"></i> Add New Room
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Status Summary Badges -->
+    <div class="row g-2 mb-4">
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for('rooms.list_rooms') }}" class="text-decoration-none">
+                <div class="card p-2 text-center border-0 shadow-sm {% if not selected_status %}bg-navy text-white{% else %}bg-white text-dark{% endif %}">
+                    <small class="fw-bold">All Rooms</small>
+                    <span class="fs-5 fw-bold">{{ status_counts.total }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for('rooms.list_rooms', status='Available') }}" class="text-decoration-none">
+                <div class="card p-2 text-center border-0 shadow-sm {% if selected_status == 'Available' %}bg-success text-white{% else %}bg-white text-success{% endif %}">
+                    <small class="fw-bold">Available</small>
+                    <span class="fs-5 fw-bold">{{ status_counts.Available }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for('rooms.list_rooms', status='Occupied') }}" class="text-decoration-none">
+                <div class="card p-2 text-center border-0 shadow-sm {% if selected_status == 'Occupied' %}bg-primary text-white{% else %}bg-white text-primary{% endif %}">
+                    <small class="fw-bold">Occupied</small>
+                    <span class="fs-5 fw-bold">{{ status_counts.Occupied }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for('rooms.list_rooms', status='Cleaning') }}" class="text-decoration-none">
+                <div class="card p-2 text-center border-0 shadow-sm {% if selected_status == 'Cleaning' %}bg-warning text-dark{% else %}bg-white text-warning{% endif %}">
+                    <small class="fw-bold">Cleaning</small>
+                    <span class="fs-5 fw-bold">{{ status_counts.Cleaning }}</span>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-2 col-4">
+            <a href="{{ url_for('rooms.list_rooms', status='Maintenance') }}" class="text-decoration-none">
+                <div class="card p-2 text-center border-0 shadow-sm {% if selected_status == 'Maintenance' %}bg-danger text-white{% else %}bg-white text-danger{% endif %}">
+                    <small class="fw-bold">Maintenance</small>
+                    <span class="fs-5 fw-bold">{{ status_counts.Maintenance }}</span>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <form method="GET" action="{{ url_for('rooms.list_rooms') }}" class="row g-2 align-items-center">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-gold"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" placeholder="Search room number or amenities..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="type" class="form-select">
+                    <option value="">All Room Types</option>
+                    {% for rt in room_types %}
+                        <option value="{{ rt }}" {% if selected_type == rt %}selected{% endif %}>{{ rt }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in room_statuses %}
+                        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100"><i class="bi bi-filter"></i> Filter</button>
+                <a href="{{ url_for('rooms.list_rooms') }}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Rooms Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Room #</th>
+                        <th>Type</th>
+                        <th>Floor</th>
+                        <th>Capacity</th>
+                        <th>Price / Night</th>
+                        <th>Amenities</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if rooms %}
+                        {% for r in rooms %}
+                            <tr>
+                                <td class="fw-bold text-navy">
+                                    <a href="{{ url_for('rooms.detail_room', room_id=r._id|string) }}" class="text-decoration-none fw-bold text-navy">
+                                        Room {{ r.room_number }}
+                                    </a>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">{{ r.type }}</span></td>
+                                <td>Floor {{ r.floor }}</td>
+                                <td><i class="bi bi-people me-1"></i> {{ r.capacity }} guests</td>
+                                <td class="fw-bold text-success">{{ r.price_per_night|currency }}</td>
+                                <td>
+                                    {% if r.amenities %}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {% for am in r.amenities[:2] %}
+                                                <span class="badge bg-light text-muted border small">{{ am }}</span>
+                                            {% endfor %}
+                                            {% if r.amenities|length > 2 %}
+                                                <span class="badge bg-light text-muted border small">+{{ r.amenities|length - 2 }}</span>
+                                            {% endif %}
+                                        </div>
+                                    {% else %}
+                                        <span class="text-muted small">Standard</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set s = r.status|lower %}
+                                    <span class="badge badge-{{ s }} px-2 py-1">{{ r.status }}</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('rooms.detail_room', room_id=r._id|string) }}" class="btn btn-outline-secondary" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        {% if current_user.is_admin or current_user.is_receptionist %}
+                                            <a href="{{ url_for('rooms.edit_room', room_id=r._id|string) }}" class="btn btn-outline-primary" title="Edit Room">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        {% endif %}
+                                        {% if current_user.is_admin %}
+                                            <form action="{{ url_for('rooms.delete_room', room_id=r._id|string) }}" method="POST" class="d-inline confirm-delete" data-item-name="Room {{ r.room_number }}">
+                                                <button type="submit" class="btn btn-outline-danger ms-1" title="Delete Room">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-5 text-muted">No rooms match your search criteria.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

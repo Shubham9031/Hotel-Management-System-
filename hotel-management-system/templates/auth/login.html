@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sign In - {{ hotel_name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center justify-content-center py-4" style="min-height: calc(100vh - 220px);">
+    <div style="width: 100%; max-width: 440px;">
+        <div class="card border-0 shadow-lg overflow-hidden rounded-4">
+            <div class="card-header bg-navy text-white text-center py-4 border-0 position-relative">
+                <i class="bi bi-building-fill text-gold display-6 mb-2"></i>
+                <h4 class="brand-font text-white mb-1">{{ hotel_name }}</h4>
+                <p class="text-gold-light small text-uppercase tracking-wider mb-0" style="letter-spacing: 1.5px; font-size: 0.75rem;">Account Sign In</p>
+            </div>
+
+            <div class="card-body p-4 p-md-4">
+                <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-secondary">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-gold"></i></span>
+                            <input type="email" name="email" class="form-control border-start-0" placeholder="Enter your email" value="{{ email or '' }}" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-uppercase text-secondary">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-gold"></i></span>
+                            <input type="password" name="password" class="form-control border-start-0" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 form-check">
+                        <input type="checkbox" name="remember" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label small text-muted" for="rememberMe">Remember me on this device</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-gold w-100 py-2 fw-bold shadow-sm">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                    </button>
+                </form>
+
+                <div class="text-center mt-3 pt-3 border-top">
+                    <span class="small text-muted">Don't have a guest account?</span>
+                    <a href="{{ url_for('auth.register') }}" class="small text-gold fw-bold text-decoration-none ms-1">Register as Guest</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,321 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Desk - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h2 class="brand-font fw-bold text-navy mb-0">Front Desk & Reception</h2>
+                <span class="badge bg-success-subtle text-success border border-success px-2 py-1 small">
+                    <span class="live-indicator"></span>LIVE REAL-TIME
+                </span>
+            </div>
+            <p class="text-muted small mb-0">Live status monitoring, instant check-in/out processing, and payment collection.</p>
+        </div>
+        <div class="d-flex gap-2 mt-3 mt-md-0">
+            <a href="{{ url_for('guests.add_guest') }}" class="btn btn-outline-navy btn-sm">
+                <i class="bi bi-person-plus me-1"></i> Register Guest
+            </a>
+            <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-gold btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i> Walk-In Booking
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Room Status Pills -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="card p-3 border-0 shadow-sm bg-white border-start border-4 border-success">
+                <div class="text-muted small text-uppercase fw-bold">Available Rooms</div>
+                <div class="fs-3 fw-bold text-success my-1" id="live_recep_available">{{ room_status.available }}</div>
+                <small class="text-muted">Ready for check-in</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card p-3 border-0 shadow-sm bg-white border-start border-4 border-primary">
+                <div class="text-muted small text-uppercase fw-bold">Occupied Rooms</div>
+                <div class="fs-3 fw-bold text-primary my-1" id="live_recep_occupied">{{ room_status.occupied }}</div>
+                <small class="text-muted">Guests in-house</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card p-3 border-0 shadow-sm bg-white border-start border-4 border-warning">
+                <div class="text-muted small text-uppercase fw-bold">Cleaning In Progress</div>
+                <div class="fs-3 fw-bold text-warning my-1" id="live_recep_cleaning">{{ room_status.cleaning }}</div>
+                <small class="text-muted">Housekeeping assigned</small>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="card p-3 border-0 shadow-sm bg-white border-start border-4 border-danger">
+                <div class="text-muted small text-uppercase fw-bold">Under Maintenance</div>
+                <div class="fs-3 fw-bold text-danger my-1" id="live_recep_maintenance">{{ room_status.maintenance }}</div>
+                <small class="text-muted">Out of order</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <!-- Today's Arrivals (Check-Ins) -->
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-box-arrow-in-right text-success me-2"></i>Today's Arrivals (Check-In)
+                    </div>
+                    <span class="badge bg-success text-white">{{ arrivals|length }} pending</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if arrivals %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Guest</th>
+                                        <th>Room</th>
+                                        <th>Stay</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in arrivals %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">{{ b.guest.name if b.guest else 'Guest' }}</div>
+                                                <small class="text-muted">{{ b.booking_id }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border">
+                                                    Room {{ b.room.room_number if b.room else 'TBD' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <small>{{ b.nights }} night(s)</small>
+                                            </td>
+                                            <td>
+                                                <form action="{{ url_for('bookings.check_in', booking_id=b._id|string) }}" method="POST">
+                                                    <button type="submit" class="btn btn-success btn-sm py-1 px-2">
+                                                        <i class="bi bi-check-lg"></i> Check In
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-calendar-check fs-2 text-muted d-block mb-1"></i>
+                            No pending arrivals scheduled for today.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Departures (Check-Outs) -->
+        <div class="col-lg-6">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-box-arrow-right text-danger me-2"></i>Today's Departures (Check-Out)
+                    </div>
+                    <span class="badge bg-danger text-white">{{ departures|length }} due</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if departures %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Guest</th>
+                                        <th>Room</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in departures %}
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold">{{ b.guest.name if b.guest else 'Guest' }}</div>
+                                                <small class="text-muted">{{ b.booking_id }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-light text-dark border">
+                                                    Room {{ b.room.room_number if b.room else 'TBD' }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge badge-checked-in">Occupied</span>
+                                            </td>
+                                            <td>
+                                                <form action="{{ url_for('bookings.check_out', booking_id=b._id|string) }}" method="POST">
+                                                    <button type="submit" class="btn btn-danger btn-sm py-1 px-2">
+                                                        <i class="bi bi-box-arrow-right"></i> Check Out
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-door-closed fs-2 text-muted d-block mb-1"></i>
+                            No scheduled check-outs remaining for today.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Stays & Pending Payments -->
+    <div class="row g-4">
+        <!-- Currently Active Stays -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-building-check text-gold me-2"></i>In-House Guests (Active Stays)
+                    </div>
+                    <span class="badge bg-primary text-white">{{ active_stays|length }} Guests</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if active_stays %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Room</th>
+                                        <th>Guest</th>
+                                        <th>Departure</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for b in active_stays %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-navy text-white fw-bold px-2 py-1">
+                                                    {{ b.room.room_number if b.room else '?' }}
+                                                </span>
+                                                <small class="text-muted d-block">{{ b.room.type if b.room else '' }}</small>
+                                            </td>
+                                            <td>
+                                                <div class="fw-bold">{{ b.guest.name if b.guest else 'Guest' }}</div>
+                                                <small class="text-muted">{{ b.guest.phone if b.guest else '' }}</small>
+                                            </td>
+                                            <td>{{ b.check_out|date }}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{{ url_for('bookings.detail_booking', booking_id=b._id|string) }}" class="btn btn-outline-secondary" title="View Booking">
+                                                        <i class="bi bi-eye"></i>
+                                                    </a>
+                                                    <form action="{{ url_for('bookings.check_out', booking_id=b._id|string) }}" method="POST" class="d-inline">
+                                                        <button type="submit" class="btn btn-outline-danger ms-1" title="Check Out Guest">
+                                                            Check Out
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            No guests are currently checked into rooms.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Payments -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                    <div class="fw-bold text-navy">
+                        <i class="bi bi-cash-stack text-warning me-2"></i>Pending Invoices
+                    </div>
+                    <span class="badge bg-warning text-dark">{{ pending_invoices|length }} unpaid</span>
+                </div>
+                <div class="card-body p-0">
+                    {% if pending_invoices %}
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light small">
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Guest</th>
+                                        <th>Amount</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inv in pending_invoices[:6] %}
+                                        <tr>
+                                            <td>
+                                                <span class="fw-bold small">{{ inv.invoice_number }}</span>
+                                            </td>
+                                            <td>
+                                                <small class="fw-semibold">{{ inv.guest.name if inv.guest else 'Guest' }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="fw-bold text-danger">{{ inv.final_total|currency }}</span>
+                                            </td>
+                                            <td>
+                                                <a href="{{ url_for('billing.view_invoice_by_id', invoice_id=inv._id|string) }}" class="btn btn-sm btn-gold py-0 px-2">
+                                                    Pay
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <i class="bi bi-check2-all text-success fs-2 d-block mb-1"></i>
+                            All invoices have been settled. No pending dues!
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function pollReceptionistStats() {
+        fetch('/api/live/receptionist-stats')
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) return;
+                const elAvail = document.getElementById('live_recep_available');
+                const elOcc = document.getElementById('live_recep_occupied');
+                const elClean = document.getElementById('live_recep_cleaning');
+                const elMaint = document.getElementById('live_recep_maintenance');
+
+                if (elAvail && data.room_status) elAvail.textContent = data.room_status.available;
+                if (elOcc && data.room_status) elOcc.textContent = data.room_status.occupied;
+                if (elClean && data.room_status) elClean.textContent = data.room_status.cleaning;
+                if (elMaint && data.room_status) elMaint.textContent = data.room_status.maintenance;
+            })
+            .catch(err => console.debug('Receptionist poll paused:', err));
+    }
+
+    setInterval(pollReceptionistStats, 6000);
+});
+</script>
+{% endblock %}
+

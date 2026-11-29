@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Room' if action == 'edit' else 'Add New Room' }} - Grand Azure{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="mb-4">
+        <a href="{{ url_for('rooms.list_rooms') }}" class="text-decoration-none text-muted small">
+            <i class="bi bi-arrow-left me-1"></i> Back to Rooms List
+        </a>
+        <h2 class="brand-font fw-bold text-navy mt-1">
+            {{ 'Edit Room ' ~ room.room_number if action == 'edit' else 'Register New Room' }}
+        </h2>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <span class="fw-bold text-navy">
+                        <i class="bi bi-door-open-fill text-gold me-2"></i>Room Specifications & Attributes
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        {% if not current_user.is_admin and action == 'edit' %}
+                            <!-- Receptionist Quick Status Update Only -->
+                            <div class="alert alert-info small mb-3">
+                                Receptionist access: You may update the operational room status.
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Room Status</label>
+                                <select name="status" class="form-select">
+                                    {% for st in room_statuses %}
+                                        <option value="{{ st }}" {% if room.status == st %}selected{% endif %}>{{ st }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        {% else %}
+                            <!-- Full Admin Edit / Add -->
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Room Number *</label>
+                                    <input type="text" name="room_number" class="form-control" placeholder="e.g. 101, 204B" 
+                                           value="{{ room.room_number if room else (form_data.room_number if form_data else '') }}" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Room Type *</label>
+                                    <select name="type" class="form-select">
+                                        {% for rt in room_types %}
+                                            <option value="{{ rt }}" {% if (room and room.type == rt) or (form_data and form_data.type == rt) %}selected{% endif %}>{{ rt }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Price per Night ($) *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">$</span>
+                                        <input type="number" step="0.01" name="price_per_night" class="form-control" placeholder="120.00" 
+                                               value="{{ room.price_per_night if room else (form_data.price_per_night if form_data else '150.00') }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Floor *</label>
+                                    <input type="number" name="floor" class="form-control" placeholder="1" 
+                                           value="{{ room.floor if room else (form_data.floor if form_data else '1') }}" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Guest Capacity *</label>
+                                    <input type="number" name="capacity" class="form-control" placeholder="2" 
+                                           value="{{ room.capacity if room else (form_data.capacity if form_data else '2') }}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Status</label>
+                                    <select name="status" class="form-select">
+                                        {% for st in room_statuses %}
+                                            <option value="{{ st }}" {% if (room and room.status == st) or (form_data and form_data.status == st) %}selected{% endif %}>{{ st }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Amenities (Comma separated)</label>
+                                    <input type="text" name="amenities" class="form-control" placeholder="WiFi, King Bed, Mini Bar, Ocean View" 
+                                           value="{{ room.amenities|join(', ') if room and room.amenities else (form_data.amenities if form_data else '') }}">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold text-uppercase text-secondary">Description</label>
+                                    <textarea name="description" rows="3" class="form-control" placeholder="Detailed room features, view description, bedding specifications...">{{ room.description if room else (form_data.description if form_data else '') }}</textarea>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                            <a href="{{ url_for('rooms.list_rooms') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-gold px-4">
+                                <i class="bi bi-check2 me-1"></i> {{ 'Save Changes' if action == 'edit' else 'Add Room' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}My Guest Portal - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Welcome Header -->
+    <div class="card bg-navy text-white p-4 p-md-5 mb-4 border-0 shadow-sm rounded-4 position-relative overflow-hidden">
+        <div class="row align-items-center position-relative">
+            <div class="col-md-8">
+                <span class="badge bg-gold text-dark fw-bold mb-2 text-uppercase">Guest Portal</span>
+                <h2 class="brand-font fw-bold text-white mb-2">Welcome, {{ guest.name if guest else current_user.name }}</h2>
+                <p class="text-light-50 mb-0">Manage your reservations, view digital invoices, and explore luxury suites for your next stay.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a href="{{ url_for('bookings.search_rooms') }}" class="btn btn-gold px-4 py-2">
+                    <i class="bi bi-calendar-plus me-1"></i> Book Another Room
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active / Upcoming Reservations -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+            <div class="fw-bold text-navy">
+                <i class="bi bi-calendar-check text-gold me-2"></i>My Bookings
+            </div>
+            <span class="badge bg-light text-dark border">{{ bookings|length }} Reservations</span>
+        </div>
+        <div class="card-body p-0">
+            {% if bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Booking ID</th>
+                                <th>Room</th>
+                                <th>Dates</th>
+                                <th>Nights</th>
+                                <th>Status</th>
+                                <th>Invoice</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in bookings %}
+                                <tr>
+                                    <td class="fw-bold text-navy">{{ b.booking_id }}</td>
+                                    <td>
+                                        {% if b.room %}
+                                            <span class="badge bg-navy text-white">Room {{ b.room.room_number }}</span>
+                                            <span class="small text-muted ms-1">{{ b.room.type }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <small>{{ b.check_in|date }} &rarr; {{ b.check_out|date }}</small>
+                                    </td>
+                                    <td>{{ b.nights }}</td>
+                                    <td>
+                                        {% set s = b.status|lower %}
+                                        <span class="badge badge-{{ s }}">{{ b.status }}</span>
+                                    </td>
+                                    <td>
+                                        {% if b.invoice %}
+                                            {% if b.invoice.payment_status == 'Paid' %}
+                                                <span class="badge bg-success-subtle text-success">Paid</span>
+                                            {% else %}
+                                                <span class="badge bg-warning-subtle text-warning">Pending</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted small">Generating</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a href="{{ url_for('bookings.detail_booking', booking_id=b._id|string) }}" class="btn btn-sm btn-outline-navy py-1 px-2">
+                                                <i class="bi bi-eye"></i> Details
+                                            </a>
+
+                                            {% if b.status == 'Checked-out' and not b.has_reviewed %}
+                                                <a href="{{ url_for('reviews.add_review', booking_id=b._id|string) }}" class="btn btn-sm btn-gold py-1 px-2" title="Rate your stay">
+                                                    <i class="bi bi-star-fill"></i> Review
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-5 text-center text-muted">
+                    <i class="bi bi-calendar-x fs-1 text-muted d-block mb-2"></i>
+                    <p class="mb-3">You don't have any bookings yet.</p>
+                    <a href="{{ url_for('bookings.search_rooms') }}" class="btn btn-navy btn-sm">Browse Available Rooms</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Room Booking Showcase -->
+    {% if featured_rooms %}
+    <div class="mb-4">
+        <h5 class="fw-bold text-navy mb-3">Featured Available Suites</h5>
+        <div class="row g-3">
+            {% for r in featured_rooms %}
+                <div class="col-md-3 col-sm-6">
+                    <div class="card h-100 border-0 shadow-sm p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-gold text-dark fw-bold">Room {{ r.room_number }}</span>
+                            <span class="text-muted small">{{ r.type }}</span>
+                        </div>
+                        <div class="fw-bold text-navy fs-5 my-1">{{ r.price_per_night|currency }} <small class="text-muted fs-6">/ night</small></div>
+                        <small class="text-muted mb-3 d-block"><i class="bi bi-person me-1"></i> Up to {{ r.capacity }} guests</small>
+                        <a href="{{ url_for('bookings.create_booking', room_id=r._id|string) }}" class="btn btn-outline-gold btn-sm w-100 mt-auto">
+                            Book This Room
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

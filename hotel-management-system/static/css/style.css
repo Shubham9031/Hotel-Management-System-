@@ -1,0 +1,414 @@
+/* Grand Azure Hotel Management System - Gold & Dark Blue Luxury Theme */
+:root {
+  --hotel-navy-dark: #070d1e;
+  --hotel-navy: #0b132b;
+  --hotel-navy-light: #1c2541;
+  --hotel-blue-muted: #3a506b;
+  --hotel-gold: #c5a059;
+  --hotel-gold-dark: #a6843c;
+  --hotel-gold-light: #e5c98d;
+  --hotel-gold-subtle: #fbf6ec;
+  --hotel-gold-gradient: linear-gradient(135deg, #d4af37 0%, #c5a059 50%, #997327 100%);
+  --hotel-navy-gradient: linear-gradient(135deg, #0b132b 0%, #1c2541 100%);
+  --sidebar-width: 260px;
+  --border-color: #e2e8f0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Typography */
+h1, h2, h3, .brand-font {
+  font-family: 'Cinzel', 'Playfair Display', Georgia, serif;
+  letter-spacing: 0.5px;
+}
+
+/* Luxury Gold & Navy Utilities */
+.bg-navy {
+  background-color: var(--hotel-navy) !important;
+  color: #ffffff;
+}
+.bg-navy-dark {
+  background-color: var(--hotel-navy-dark) !important;
+  color: #ffffff;
+}
+.bg-navy-light {
+  background-color: var(--hotel-navy-light) !important;
+  color: #ffffff;
+}
+.text-gold {
+  color: var(--hotel-gold) !important;
+}
+.text-navy {
+  color: var(--hotel-navy) !important;
+}
+.bg-gold {
+  background: var(--hotel-gold-gradient) !important;
+  color: #0b132b !important;
+}
+.bg-gold-subtle {
+  background-color: var(--hotel-gold-subtle) !important;
+  border-color: var(--hotel-gold-light) !important;
+}
+
+/* Buttons */
+.btn-gold {
+  background: var(--hotel-gold-gradient);
+  color: #0b132b;
+  font-weight: 600;
+  border: none;
+  box-shadow: 0 4px 12px rgba(197, 160, 89, 0.25);
+  transition: all 0.25s ease;
+}
+.btn-gold:hover {
+  background: linear-gradient(135deg, #e5c98d 0%, #d4af37 100%);
+  color: #050b18;
+  box-shadow: 0 6px 16px rgba(197, 160, 89, 0.4);
+  transform: translateY(-1px);
+}
+.btn-outline-gold {
+  color: var(--hotel-gold);
+  border: 1.5px solid var(--hotel-gold);
+  background: transparent;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+.btn-outline-gold:hover {
+  background-color: var(--hotel-gold);
+  color: #0b132b;
+}
+
+.btn-navy {
+  background: var(--hotel-navy-gradient);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.btn-navy:hover {
+  background: #1c2541;
+  color: var(--hotel-gold-light);
+}
+
+/* Layout with Sidebar */
+.app-wrapper {
+  display: flex;
+  min-height: calc(100vh - 64px);
+  position: relative;
+}
+
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--hotel-navy-dark);
+  color: #e2e8f0;
+  flex-shrink: 0;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-right: 1px solid rgba(197, 160, 89, 0.2);
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 1.5rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-nav {
+  padding: 1rem 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  color: #94a3b8;
+  text-decoration: none;
+  font-size: 0.925rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  border-left: 3px solid transparent;
+}
+.sidebar-link i {
+  font-size: 1.15rem;
+  width: 24px;
+  margin-right: 0.85rem;
+  color: #64748b;
+  transition: color 0.2s ease;
+}
+.sidebar-link:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.05);
+}
+.sidebar-link:hover i {
+  color: var(--hotel-gold);
+}
+.sidebar-link.active {
+  color: var(--hotel-gold-light);
+  background: rgba(197, 160, 89, 0.12);
+  border-left-color: var(--hotel-gold);
+}
+.sidebar-link.active i {
+  color: var(--hotel-gold);
+}
+
+.sidebar-heading {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: #64748b;
+  padding: 0.85rem 1.25rem 0.35rem;
+  font-weight: 700;
+}
+
+.content-wrapper {
+  flex: 1;
+  padding: 1.75rem;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+/* Modern Card Design */
+.card {
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background-color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 10px 15px -5px rgba(0, 0, 0, 0.02);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -6px rgba(11, 19, 43, 0.1);
+}
+.card-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  font-weight: 600;
+  padding: 1rem 1.25rem;
+}
+.card-header.gold-accent {
+  border-top: 3px solid var(--hotel-gold);
+}
+
+/* Stat Cards */
+.stat-card {
+  border-radius: 14px;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+}
+.stat-card.stat-navy::after { background: var(--hotel-navy); }
+.stat-card.stat-gold::after { background: var(--hotel-gold); }
+.stat-card.stat-success::after { background: #10b981; }
+.stat-card.stat-warning::after { background: #f59e0b; }
+.stat-card.stat-info::after { background: #06b6d4; }
+.stat-card.stat-danger::after { background: #ef4444; }
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+
+/* Badges */
+.badge-available, .badge-confirmed, .badge-paid, .badge-done {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+.badge-occupied, .badge-pending, .badge-checked-in {
+  background-color: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+.badge-cleaning, .badge-in-progress {
+  background-color: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.badge-maintenance, .badge-cancelled {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+.badge-checked-out {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #e9d5ff;
+}
+
+/* Tables */
+.table-custom {
+  margin-bottom: 0;
+}
+.table-custom th {
+  background-color: #f1f5f9;
+  color: #475569;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.85rem 1rem;
+  border-top: none;
+}
+.table-custom td {
+  padding: 0.95rem 1rem;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+}
+.table-custom tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* Top Navbar */
+.navbar-hotel {
+  background: var(--hotel-navy);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+  padding: 0.75rem 1.5rem;
+}
+.navbar-brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff !important;
+}
+
+/* Form Styles */
+.form-control:focus, .form-select:focus {
+  border-color: var(--hotel-gold);
+  box-shadow: 0 0 0 0.25rem rgba(197, 160, 89, 0.2);
+}
+
+/* Custom Rating Stars */
+.star-rating i {
+  color: #f59e0b;
+  margin-right: 2px;
+}
+.star-rating i.empty {
+  color: #cbd5e1;
+}
+
+/* Landing Page Hero */
+.hero-section {
+  background: linear-gradient(rgba(7, 13, 30, 0.82), rgba(11, 19, 43, 0.9)),
+              url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  color: #ffffff;
+  padding: 6rem 0 5rem;
+}
+.feature-icon-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--hotel-gold-subtle);
+  border: 1px solid var(--hotel-gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hotel-gold-dark);
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+
+/* Pulsing Live Real-time Indicator */
+@keyframes live-pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+.live-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background-color: #10b981;
+  border-radius: 50%;
+  animation: live-pulse 2s infinite;
+  margin-right: 6px;
+}
+
+/* Responsive Media Queries */
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1045;
+    transform: translateX(-100%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+  .sidebar.show {
+    transform: translateX(0);
+  }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(7, 13, 30, 0.65);
+    backdrop-filter: blur(3px);
+    z-index: 1040;
+  }
+  .sidebar-backdrop.show {
+    display: block;
+  }
+  .content-wrapper {
+    padding: 1rem 0.75rem !important;
+    width: 100% !important;
+  }
+  .table-custom th, .table-custom td {
+    padding: 0.6rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
+
+/* Print Invoice Styles */
+@media print {
+  .no-print, .sidebar, .navbar-hotel, footer {
+    display: none !important;
+  }
+  .content-wrapper {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

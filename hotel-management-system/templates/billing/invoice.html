@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }} - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <div class="mb-4 d-flex flex-wrap justify-content-between align-items-center no-print">
+        <div>
+            <a href="{{ url_for('billing.list_invoices') }}" class="text-decoration-none text-muted small">
+                <i class="bi bi-arrow-left me-1"></i> Back to Invoices
+            </a>
+            <h2 class="brand-font fw-bold text-navy mt-1">Invoice {{ invoice.invoice_number }}</h2>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-md-0">
+            <a href="{{ url_for('billing.print_invoice', invoice_id=invoice._id|string) }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-printer me-1"></i> Print / Save PDF
+            </a>
+            {% if booking %}
+                <a href="{{ url_for('bookings.detail_booking', booking_id=booking._id|string) }}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-calendar-check me-1"></i> View Booking
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Invoice Sheet Card -->
+    <div class="card shadow-sm border-0 overflow-hidden mb-4">
+        <!-- Luxury Top Header Bar -->
+        <div class="bg-navy p-4 text-white d-flex flex-wrap justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-building-fill text-gold display-6 me-3"></i>
+                <div>
+                    <h3 class="brand-font mb-0 text-white">{{ hotel_name|upper }}</h3>
+                    <small class="text-gold text-uppercase tracking-wider">{{ hotel_tagline }}</small>
+                </div>
+            </div>
+            <div class="text-md-end mt-3 mt-md-0">
+                <span class="fs-4 fw-bold d-block text-white">TAX INVOICE</span>
+                <span class="text-gold-light small"># {{ invoice.invoice_number }}</span>
+            </div>
+        </div>
+
+        <div class="card-body p-4 p-md-5">
+            <!-- Metadata Row -->
+            <div class="row g-4 mb-4 pb-4 border-bottom">
+                <div class="col-md-6">
+                    <h6 class="text-uppercase fw-bold text-muted small mb-2">Billed To (Guest)</h6>
+                    <h5 class="fw-bold text-navy mb-1">{{ guest.name if guest else 'Guest' }}</h5>
+                    {% if guest %}
+                        <p class="text-muted small mb-0">
+                            <i class="bi bi-telephone me-1"></i> {{ guest.phone }}<br>
+                            {% if guest.email %}<i class="bi bi-envelope me-1"></i> {{ guest.email }}<br>{% endif %}
+                            {% if guest.address %}<i class="bi bi-geo-alt me-1"></i> {{ guest.address }}<br>{% endif %}
+                            <i class="bi bi-card-text me-1"></i> ID: {{ guest.id_proof_type }} - {{ guest.id_proof_number or 'N/A' }}
+                        </p>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <h6 class="text-uppercase fw-bold text-muted small mb-2">Stay Details</h6>
+                    <p class="text-muted small mb-0">
+                        <strong>Booking Reference:</strong> {{ invoice.booking_ref }}<br>
+                        {% if room %}
+                            <strong>Room:</strong> Room {{ room.room_number }} ({{ room.type }})<br>
+                        {% endif %}
+                        {% if booking %}
+                            <strong>Stay:</strong> {{ booking.check_in|date }} &rarr; {{ booking.check_out|date }} ({{ booking.nights }} nights)<br>
+                        {% endif %}
+                        <strong>Issued Date:</strong> {{ invoice.created_at|date }}<br>
+                        <strong>Status:</strong> 
+                        {% if invoice.payment_status == 'Paid' %}
+                            <span class="badge bg-success-subtle text-success fw-bold">PAID ({{ invoice.payment_mode or 'Cash' }})</span>
+                        {% else %}
+                            <span class="badge bg-warning-subtle text-warning fw-bold">PAYMENT PENDING</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Invoice Line Items Table -->
+            <div class="table-responsive mb-4">
+                <table class="table table-bordered align-middle">
+                    <thead class="table-light text-uppercase small">
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-center">Rate</th>
+                            <th class="text-center">Quantity / Nights</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Room Charges -->
+                        <tr>
+                            <td>
+                                <strong>Accommodation Charges</strong>
+                                {% if room %}
+                                    <div class="text-muted small">Room {{ room.room_number }} - {{ room.type }} Suite</div>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">{{ (booking.price_per_night if booking else 0)|currency }}</td>
+                            <td class="text-center">{{ (booking.nights if booking else 1) }} Night(s)</td>
+                            <td class="text-end fw-semibold">{{ invoice.room_charge|currency }}</td>
+                        </tr>
+
+                        <!-- Extra Services -->
+                        {% if invoice.services %}
+                            {% for s in invoice.services %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ s.name }}</strong>
+                                        <div class="text-muted small">{{ s.category }}</div>
+                                    </td>
+                                    <td class="text-center">{{ s.price|currency }}</td>
+                                    <td class="text-center">{{ s.quantity }}</td>
+                                    <td class="text-end fw-semibold">{{ s.total|currency }}</td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Invoice Calculation Totals -->
+            <div class="row justify-content-end">
+                <div class="col-md-5">
+                    <div class="card bg-light border-0 p-3">
+                        <div class="d-flex justify-content-between py-1 small">
+                            <span class="text-muted">Room Subtotal:</span>
+                            <span class="fw-semibold">{{ invoice.room_charge|currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1 small">
+                            <span class="text-muted">Services Subtotal:</span>
+                            <span class="fw-semibold">{{ invoice.services_charge|currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1 small">
+                            <span class="text-muted">Subtotal (Net):</span>
+                            <span class="fw-semibold">{{ invoice.subtotal|currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-1 small">
+                            <span class="text-muted">Government GST / Tax (12%):</span>
+                            <span class="fw-semibold text-danger">+ {{ invoice.tax|currency }}</span>
+                        </div>
+                        {% if invoice.discount and invoice.discount > 0 %}
+                            <div class="d-flex justify-content-between py-1 small text-success">
+                                <span>Discount:</span>
+                                <span>- {{ invoice.discount|currency }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="d-flex justify-content-between py-2 border-top mt-2 fs-5 fw-bold text-navy">
+                            <span>Grand Total:</span>
+                            <span class="text-success">{{ invoice.final_total|currency }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Record / Settle Action Box -->
+            <div class="mt-4 pt-4 border-top">
+                {% if invoice.payment_status == 'Paid' %}
+                    <div class="alert alert-success d-flex align-items-center mb-0">
+                        <i class="bi bi-check-circle-fill fs-4 me-3 text-success"></i>
+                        <div>
+                            <div class="fw-bold">Payment Settled in Full</div>
+                            <small>
+                                Received via <strong>{{ invoice.payment_mode or 'Cash' }}</strong>
+                                {% if invoice.paid_at %}on {{ invoice.paid_at|datetime }}{% endif %}
+                                {% if invoice.received_by %}by Staff: {{ invoice.received_by }}{% endif %}
+                            </small>
+                            {% if invoice.payment_notes %}
+                                <div class="small text-muted mt-1">Note: {{ invoice.payment_notes }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    {% if not current_user.is_guest %}
+                        <!-- Receptionist Payment Processing Form -->
+                        <div class="card border border-warning bg-light p-3">
+                            <h6 class="fw-bold text-navy mb-3"><i class="bi bi-credit-card-2-front text-gold me-2"></i>Record Guest Payment</h6>
+                            <form method="POST" action="{{ url_for('billing.process_payment', invoice_id=invoice._id|string) }}" class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Payment Mode</label>
+                                    <select name="payment_mode" class="form-select" required>
+                                        {% for m in payment_modes %}
+                                            <option value="{{ m }}">{{ m }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-bold">Transaction Reference / Notes</label>
+                                    <input type="text" name="notes" class="form-control" placeholder="e.g. Card Auth #9812 / Cash Counter 1">
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-gold w-100">
+                                        <i class="bi bi-check2-circle me-1"></i> Mark as Paid
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">
+                            <i class="bi bi-clock-history me-2"></i>
+                            This invoice is currently <strong>Pending</strong>. You can settle this invoice directly at the hotel front desk during checkout.
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

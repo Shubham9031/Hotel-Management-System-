@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Billing & Invoices - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="brand-font fw-bold text-navy mb-1">
+                {{ 'My Invoices' if current_user.is_guest else 'Invoices & Billing Management' }}
+            </h2>
+            <p class="text-muted small mb-0">Track payments, room charges, taxes, services, and generate printable statements.</p>
+        </div>
+    </div>
+
+    <!-- Summary Statistics -->
+    {% if not current_user.is_guest %}
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="stat-card stat-success shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-bold text-uppercase">Total Settled (Paid)</div>
+                            <div class="fs-2 fw-bold text-success my-1">{{ total_paid|currency }}</div>
+                            <small class="text-muted">Cleared revenue</small>
+                        </div>
+                        <div class="stat-icon bg-success-subtle text-success">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stat-card stat-warning shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="text-muted small fw-bold text-uppercase">Pending Invoices (Dues)</div>
+                            <div class="fs-2 fw-bold text-warning my-1">{{ total_pending|currency }}</div>
+                            <small class="text-muted">Awaiting settlement</small>
+                        </div>
+                        <div class="stat-icon bg-warning-subtle text-warning">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Filter & Search Bar -->
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <form method="GET" action="{{ url_for('billing.list_invoices') }}" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-gold"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" placeholder="Search by Invoice # (e.g. INV-202611...) or Booking Ref" value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Payment Statuses</option>
+                    <option value="Paid" {% if selected_status == 'Paid' %}selected{% endif %}>Paid</option>
+                    <option value="Pending" {% if selected_status == 'Pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100"><i class="bi bi-filter"></i> Filter</button>
+                <a href="{{ url_for('billing.list_invoices') }}" class="btn btn-outline-secondary"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Invoice #</th>
+                        <th>Booking Ref</th>
+                        {% if not current_user.is_guest %}<th>Guest</th>{% endif %}
+                        <th>Date</th>
+                        <th>Room Amt</th>
+                        <th>Services</th>
+                        <th>Tax (12%)</th>
+                        <th>Final Total</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if invoices %}
+                        {% for inv in invoices %}
+                            <tr>
+                                <td class="fw-bold text-navy">
+                                    <a href="{{ url_for('billing.view_invoice_by_id', invoice_id=inv._id|string) }}" class="text-decoration-none fw-bold text-navy">
+                                        {{ inv.invoice_number }}
+                                    </a>
+                                </td>
+                                <td>
+                                    {% if inv.booking %}
+                                        <a href="{{ url_for('bookings.detail_booking', booking_id=inv.booking._id|string) }}" class="text-decoration-none">
+                                            {{ inv.booking_ref or inv.booking.booking_id }}
+                                        </a>
+                                    {% else %}
+                                        {{ inv.booking_ref or '—' }}
+                                    {% endif %}
+                                </td>
+                                {% if not current_user.is_guest %}
+                                    <td>
+                                        <div class="fw-semibold">{{ inv.guest.name if inv.guest else 'Guest' }}</div>
+                                        <small class="text-muted">{{ inv.guest.phone if inv.guest else '' }}</small>
+                                    </td>
+                                {% endif %}
+                                <td>{{ inv.created_at|date }}</td>
+                                <td>{{ inv.room_charge|currency }}</td>
+                                <td>{{ inv.services_charge|currency }}</td>
+                                <td>{{ inv.tax|currency }}</td>
+                                <td class="fw-bold text-navy fs-6">{{ inv.final_total|currency }}</td>
+                                <td>
+                                    {% if inv.payment_status == 'Paid' %}
+                                        <span class="badge bg-success-subtle text-success px-2 py-1">
+                                            <i class="bi bi-check2"></i> Paid ({{ inv.payment_mode or 'Cash' }})
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning px-2 py-1">
+                                            <i class="bi bi-clock"></i> Pending
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('billing.view_invoice_by_id', invoice_id=inv._id|string) }}" class="btn btn-outline-navy" title="View Full Invoice">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a href="{{ url_for('billing.print_invoice', invoice_id=inv._id|string) }}" class="btn btn-outline-secondary" target="_blank" title="Print Invoice">
+                                            <i class="bi bi-printer"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" class="text-center py-5 text-muted">No invoices found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

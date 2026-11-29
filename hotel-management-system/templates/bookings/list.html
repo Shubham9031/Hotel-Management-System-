@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Bookings Management - Grand Azure Hotel{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="brand-font fw-bold text-navy mb-1">
+                {{ 'My Reservations' if current_user.is_guest else 'Bookings & Reservations' }}
+            </h2>
+            <p class="text-muted small mb-0">Track bookings, dates, stay duration, status transitions, and invoices.</p>
+        </div>
+        <div>
+            <a href="{{ url_for('bookings.search_rooms') }}" class="btn btn-outline-gold btn-sm me-1">
+                <i class="bi bi-search me-1"></i> Check Availability
+            </a>
+            <a href="{{ url_for('bookings.create_booking') }}" class="btn btn-gold btn-sm">
+                <i class="bi bi-calendar-plus me-1"></i> New Booking
+            </a>
+        </div>
+    </div>
+
+    <!-- Filter & Search Bar -->
+    <div class="card shadow-sm border-0 mb-4 p-3">
+        <form method="GET" action="{{ url_for('bookings.list_bookings') }}" class="row g-2 align-items-center">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-gold"></i></span>
+                    <input type="text" name="search" class="form-control border-start-0" placeholder="Search by Booking ID (e.g. BK-202611...)" value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    {% for st in statuses %}
+                        <option value="{{ st }}" {% if selected_status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-navy w-100"><i class="bi bi-filter"></i> Filter</button>
+                <a href="{{ url_for('bookings.list_bookings') }}" class="btn btn-outline-secondary" title="Reset Filters"><i class="bi bi-x-circle"></i></a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bookings Table -->
+    <div class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Booking ID</th>
+                        {% if not current_user.is_guest %}<th>Guest</th>{% endif %}
+                        <th>Room</th>
+                        <th>Dates</th>
+                        <th>Nights</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if bookings %}
+                        {% for b in bookings %}
+                            <tr>
+                                <td class="fw-bold text-navy">
+                                    <a href="{{ url_for('bookings.detail_booking', booking_id=b._id|string) }}" class="text-decoration-none fw-bold text-navy">
+                                        {{ b.booking_id }}
+                                    </a>
+                                </td>
+                                {% if not current_user.is_guest %}
+                                    <td>
+                                        <div class="fw-bold">{{ b.guest.name if b.guest else 'Guest' }}</div>
+                                        <small class="text-muted">{{ b.guest.phone if b.guest else '' }}</small>
+                                    </td>
+                                {% endif %}
+                                <td>
+                                    {% if b.room %}
+                                        <span class="badge bg-light text-dark border">Room {{ b.room.room_number }}</span>
+                                        <small class="text-muted d-block">{{ b.room.type }}</small>
+                                    {% else %}
+                                        <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div><small class="fw-bold">{{ b.check_in|date }}</small></div>
+                                    <small class="text-muted">&rarr; {{ b.check_out|date }}</small>
+                                </td>
+                                <td>{{ b.nights }} n</td>
+                                <td class="fw-bold text-navy">
+                                    {{ b.total_room_amount|currency }}
+                                </td>
+                                <td>
+                                    {% set s = b.status|lower %}
+                                    <span class="badge badge-{{ s }} px-2 py-1">{{ b.status }}</span>
+                                </td>
+                                <td>
+                                    {% if b.invoice %}
+                                        {% if b.invoice.payment_status == 'Paid' %}
+                                            <span class="badge bg-success-subtle text-success">Paid</span>
+                                        {% else %}
+                                            <span class="badge bg-warning-subtle text-warning">Pending</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="text-muted small">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('bookings.detail_booking', booking_id=b._id|string) }}" class="btn btn-outline-secondary" title="View Details">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+
+                                        {% if not current_user.is_guest %}
+                                            {% if b.status == 'Confirmed' %}
+                                                <form action="{{ url_for('bookings.check_in', booking_id=b._id|string) }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-success btn-sm ms-1" title="Check In">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                            {% elif b.status == 'Checked-in' %}
+                                                <form action="{{ url_for('bookings.check_out', booking_id=b._id|string) }}" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-danger btn-sm ms-1" title="Check Out">
+                                                        <i class="bi bi-box-arrow-right"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">No reservations found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Guest Registration - Grand Azure Hotel & Suites{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 col-md-9">
+            <div class="card border-0 shadow-lg overflow-hidden">
+                <div class="card-header bg-navy text-white text-center py-4 border-0">
+                    <i class="bi bi-person-badge-fill text-gold display-5 mb-2"></i>
+                    <h3 class="brand-font text-white mb-0">Guest Registration</h3>
+                    <p class="text-gold-light small text-uppercase tracking-wider mb-0">Create Your Guest Account</p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+                    <form method="POST" action="{{ url_for('auth.register') }}">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Full Name *</label>
+                                <input type="text" name="name" class="form-control" placeholder="e.g. Eleanor Vance" value="{{ form_data.name if form_data else '' }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Email Address *</label>
+                                <input type="email" name="email" class="form-control" placeholder="eleanor@example.com" value="{{ form_data.email if form_data else '' }}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Password *</label>
+                                <input type="password" name="password" class="form-control" placeholder="Minimum 6 characters" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Confirm Password *</label>
+                                <input type="password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Phone Number</label>
+                                <input type="tel" name="phone" class="form-control" placeholder="+1 (555) 000-0000" value="{{ form_data.phone if form_data else '' }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">Address / City</label>
+                                <input type="text" name="address" class="form-control" placeholder="City, Country" value="{{ form_data.address if form_data else '' }}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">ID Proof Type</label>
+                                <select name="id_proof_type" class="form-select">
+                                    <option value="Passport" selected>Passport</option>
+                                    <option value="Driver License">Driver License</option>
+                                    <option value="National ID">National ID</option>
+                                    <option value="Voter ID">Voter ID</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-uppercase text-secondary">ID Proof Number</label>
+                                <input type="text" name="id_proof_number" class="form-control" placeholder="e.g. A12345678" value="{{ form_data.id_proof_number if form_data else '' }}">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-gold w-100 py-2 fw-bold">
+                                <i class="bi bi-check2-circle me-1"></i> Complete Registration
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4 pt-3 border-top">
+                        <p class="small text-muted mb-0">
+                            Already registered?
+                            <a href="{{ url_for('auth.login') }}" class="text-gold fw-bold text-decoration-none">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
